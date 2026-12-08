@@ -1,3 +1,4 @@
+
 package com.techtrio.ecommerce.modelo;
 
 import java.math.BigDecimal;
@@ -92,7 +93,15 @@ public class Pedido {
             );
         }
 
-        produto.baixarEstoque(quantidade);
+        if (quantidade <= 0) {
+            throw new IllegalArgumentException(
+                    "Quantidade deve ser positiva."
+            );
+        }
+
+        if (!produto.temEstoqueDisponivel(quantidade)) {
+            throw new EstoqueInsuficienteException(produto, quantidade);
+        }
 
         ItemPedido item = new ItemPedido(
                 produto,
