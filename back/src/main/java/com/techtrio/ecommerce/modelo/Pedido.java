@@ -9,7 +9,6 @@ import java.util.List;
 import com.techtrio.ecommerce.excecao.EstoqueInsuficienteException;
 import com.techtrio.ecommerce.excecao.PagamentoRecusadoException;
 import com.techtrio.ecommerce.excecao.PedidoInvalidoException;
-import com.techtrio.ecommerce.modelo.pagamento.FormaPagamento;
 import com.techtrio.ecommerce.modelo.pagamento.ProcessadorPagamento;
 
 public class Pedido {
@@ -21,7 +20,7 @@ public class Pedido {
 
     private final List<ItemPedido> itens;
 
-    private FormaPagamento formaPagamento;
+    private ProcessadorPagamento formaPagamento;
 
     public Pedido(String numero, Cliente cliente, String data, String situacao) {
 
@@ -55,7 +54,7 @@ public class Pedido {
         return situacao;
     }
 
-    public FormaPagamento getFormaPagamento() {
+    public ProcessadorPagamento getFormaPagamento() {
         return formaPagamento;
     }
 
@@ -141,22 +140,16 @@ public class Pedido {
 
         BigDecimal valorTotal = calcularValorTotal();
 
-        if (processador instanceof FormaPagamento) {
-
-            FormaPagamento pagamento =
-                    (FormaPagamento) processador;
-
-            if (pagamento.getValor().compareTo(valorTotal) != 0) {
-                throw new PedidoInvalidoException(
-                        "Valor do pagamento é diferente do total do pedido"
-                );
-            }
+        if (processador.getValor().compareTo(valorTotal) != 0) {
+            throw new PedidoInvalidoException(
+                    "Valor do pagamento é diferente do total do pedido"
+            );
         }
 
         boolean aprovado = processador.processar(valorTotal);
 
         if (aprovado) {
-            formaPagamento = (FormaPagamento) processador;
+            formaPagamento = processador;
             setSituacao("PAGO");
         }
     }

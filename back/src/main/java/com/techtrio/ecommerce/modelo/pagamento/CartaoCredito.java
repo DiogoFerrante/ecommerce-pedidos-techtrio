@@ -1,44 +1,61 @@
+
 package com.techtrio.ecommerce.modelo.pagamento;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 
 import com.techtrio.ecommerce.excecao.PagamentoRecusadoException;
 
-public class CartaoCredito extends FormaPagamento implements ProcessadorPagamento {
+public class CartaoCredito extends FormaPagamento {
 
     private String numero;
     private String nomeTitular;
     private String bandeira;
     private int parcelas;
 
-    public CartaoCredito(BigDecimal valor, String numero, String nomeTitular,
-                         String bandeira, int parcelas) {
+    public CartaoCredito(
+            BigDecimal valor,
+            String numero,
+            String nomeTitular,
+            String bandeira,
+            int parcelas) {
+
         super(valor);
 
         if (numero == null || numero.isBlank()) {
-            throw new IllegalArgumentException("O número do cartão não pode ser vazio.");
+            throw new IllegalArgumentException(
+                    "O número do cartão não pode ser vazio."
+            );
         }
 
         if (nomeTitular == null || nomeTitular.isBlank()) {
-            throw new IllegalArgumentException("O nome do titular não pode ser vazio.");
+            throw new IllegalArgumentException(
+                    "O nome do titular não pode ser vazio."
+            );
         }
 
         if (bandeira == null || bandeira.isBlank()) {
-            throw new IllegalArgumentException("A bandeira do cartão é obrigatória.");
+            throw new IllegalArgumentException(
+                    "A bandeira do cartão é obrigatória."
+            );
         }
 
         if (parcelas <= 0) {
-            throw new IllegalArgumentException("A quantidade de parcelas deve ser maior que zero.");
+            throw new IllegalArgumentException(
+                    "A quantidade de parcelas deve ser maior que zero."
+            );
         }
 
         if (parcelas > 12) {
-            throw new IllegalArgumentException("O cartão permite no máximo 12 parcelas.");
+            throw new IllegalArgumentException(
+                    "O cartão permite no máximo 12 parcelas."
+            );
         }
 
         BigDecimal valorParcela = valor.divide(
                 BigDecimal.valueOf(parcelas),
                 2,
-                java.math.RoundingMode.HALF_UP
+                RoundingMode.HALF_UP
         );
 
         if (valorParcela.compareTo(new BigDecimal("10.00")) < 0) {
@@ -57,6 +74,10 @@ public class CartaoCredito extends FormaPagamento implements ProcessadorPagament
     public boolean processar(BigDecimal valor)
             throws PagamentoRecusadoException {
 
+        if (valor == null || getValor().compareTo(valor) != 0) {
+            return false;
+        }
+
         if ("0000".equals(numero)) {
             throw new PagamentoRecusadoException(
                     "Cartão de Crédito",
@@ -67,8 +88,8 @@ public class CartaoCredito extends FormaPagamento implements ProcessadorPagament
         setSituacao("PAGO");
 
         System.out.println(
-                "Processando cartão " + bandeira +
-                " em " + parcelas + "x."
+                "Processando cartão " + bandeira
+                        + " em " + parcelas + "x."
         );
 
         return true;
@@ -92,6 +113,16 @@ public class CartaoCredito extends FormaPagamento implements ProcessadorPagament
                 + " - Bandeira: " + bandeira
                 + " - Parcelas: " + parcelas
                 + " - Situação: " + getSituacao();
+    }
+
+    @Override
+    public String getTipo() {
+        return "CARTAO";
+    }
+
+    @Override
+    public String getDetalhe() {
+        return bandeira + " - " + parcelas + " parcelas";
     }
 
     public String getNumero() {

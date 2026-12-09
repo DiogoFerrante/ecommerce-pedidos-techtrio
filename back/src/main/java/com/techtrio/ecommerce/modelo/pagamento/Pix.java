@@ -1,8 +1,9 @@
+
 package com.techtrio.ecommerce.modelo.pagamento;
 
 import java.math.BigDecimal;
 
-public class Pix extends FormaPagamento implements ProcessadorPagamento {
+public class Pix extends FormaPagamento {
 
     private String chavePix;
 
@@ -10,7 +11,9 @@ public class Pix extends FormaPagamento implements ProcessadorPagamento {
         super(valor);
 
         if (chavePix == null || chavePix.isBlank()) {
-            throw new IllegalArgumentException("A chave Pix não pode ser vazia.");
+            throw new IllegalArgumentException(
+                    "A chave Pix não pode ser vazia."
+            );
         }
 
         this.chavePix = chavePix;
@@ -18,6 +21,11 @@ public class Pix extends FormaPagamento implements ProcessadorPagamento {
 
     @Override
     public boolean processar(BigDecimal valor) {
+
+        if (valor == null || getValor().compareTo(valor) != 0) {
+            return false;
+        }
+
         setSituacao("PAGO");
 
         System.out.println(
@@ -42,6 +50,16 @@ public class Pix extends FormaPagamento implements ProcessadorPagamento {
         return "Pagamento via Pix - Valor: R$ " + getValor()
                 + " - Chave: " + chavePix
                 + " - Situação: " + getSituacao();
+    }
+
+    @Override
+    public String getTipo() {
+        return "PIX";
+    }
+
+    @Override
+    public String getDetalhe() {
+        return "Pagamento via PIX";
     }
 
     public String getChavePix() {

@@ -1,8 +1,9 @@
+
 package com.techtrio.ecommerce.modelo.pagamento;
 
 import java.math.BigDecimal;
 
-public class Boleto extends FormaPagamento implements ProcessadorPagamento {
+public class Boleto extends FormaPagamento {
 
     private String codigoBarras;
 
@@ -20,7 +21,13 @@ public class Boleto extends FormaPagamento implements ProcessadorPagamento {
 
     @Override
     public boolean processar(BigDecimal valor) {
+
+        if (valor == null || getValor().compareTo(valor) != 0) {
+            return false;
+        }
+
         System.out.println("Gerando boleto de R$ " + valor);
+
         return false;
     }
 
@@ -39,6 +46,16 @@ public class Boleto extends FormaPagamento implements ProcessadorPagamento {
         return "Pagamento via Boleto - Valor: R$ " + getValor()
                 + " - Código: " + codigoBarras
                 + " - Situação: " + getSituacao();
+    }
+
+    @Override
+    public String getTipo() {
+        return "BOLETO";
+    }
+
+    @Override
+    public String getDetalhe() {
+        return "Boleto gerado - aguardando pagamento";
     }
 
     public String getCodigoBarras() {

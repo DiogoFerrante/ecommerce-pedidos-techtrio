@@ -1,8 +1,9 @@
+
 package com.techtrio.ecommerce.modelo.pagamento;
 
 import java.math.BigDecimal;
 
-public class Dinheiro extends FormaPagamento implements ProcessadorPagamento {
+public class Dinheiro extends FormaPagamento {
 
     private BigDecimal valorRecebido;
 
@@ -15,11 +16,21 @@ public class Dinheiro extends FormaPagamento implements ProcessadorPagamento {
             );
         }
 
+        if (valorRecebido.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(
+                    "O valor recebido não pode ser negativo."
+            );
+        }
+
         this.valorRecebido = valorRecebido;
     }
 
     @Override
     public boolean processar(BigDecimal valor) {
+
+        if (valor == null || getValor().compareTo(valor) != 0) {
+            return false;
+        }
 
         if (valorRecebido.compareTo(valor) < 0) {
             return false;
@@ -48,6 +59,17 @@ public class Dinheiro extends FormaPagamento implements ProcessadorPagamento {
                 + " - Recebido: R$ " + valorRecebido
                 + " - Troco: R$ " + calcularTroco()
                 + " - Situação: " + getSituacao();
+    }
+
+    @Override
+    public String getTipo() {
+        return "DINHEIRO";
+    }
+
+    @Override
+    public String getDetalhe() {
+        return "Recebido: R$ " + valorRecebido
+                + " - Troco: R$ " + calcularTroco();
     }
 
     public BigDecimal calcularTroco() {

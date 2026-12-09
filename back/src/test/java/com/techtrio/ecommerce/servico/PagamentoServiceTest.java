@@ -10,6 +10,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -168,25 +169,49 @@ class PagamentoServiceTest {
     }
 
     @Test
-    void naoDeveAceitarProcessadorQueNaoSejaFormaPagamento() throws Exception {
+    void deveAceitarQualquerImplementacaoDeProcessadorPagamento()
+            throws Exception {
 
-        ProcessadorPagamento processador = org.mockito.Mockito.mock(
-                ProcessadorPagamento.class
-        );
+        ProcessadorPagamento processador =
+                org.mockito.Mockito.mock(ProcessadorPagamento.class);
 
         when(pagamentoRepository.findByPedidoId(pedidoEntity.getId()))
                 .thenReturn(Optional.empty());
 
+        when(processador.getValor())
+                .thenReturn(new BigDecimal("100.00"));
+
         when(processador.processar(any(BigDecimal.class)))
                 .thenReturn(false);
 
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> pagamentoService.processarPagamento(
-                        pedido,
-                        pedidoEntity,
-                        processador
-                )
+        when(processador.getDataDoPagamento())
+                .thenReturn(LocalDate.now());
+
+        when(processador.getSituacao())
+                .thenReturn("PENDENTE");
+
+        when(processador.getComprovante())
+                .thenReturn("TESTE-001");
+
+        when(processador.getTipo())
+                .thenReturn("OUTRO");
+
+        when(processador.getDetalhe())
+                .thenReturn("Pagamento de teste");
+
+        when(pagamentoRepository.save(any(PagamentoEntity.class)))
+                .thenAnswer(invocacao -> invocacao.getArgument(0));
+
+        PagamentoEntity resultado = pagamentoService.processarPagamento(
+                pedido,
+                pedidoEntity,
+                processador
         );
+
+        assertNotNull(resultado);
+        assertEquals("PENDENTE", resultado.getSituacao());
+        assertEquals("OUTRO", resultado.getTipo());
+
+        verify(pagamentoRepository).save(any(PagamentoEntity.class));
     }
 }
