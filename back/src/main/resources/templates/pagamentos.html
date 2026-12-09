@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechTrio | Pagamentos</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="logo">
+        <h2>TechTrio</h2>
+        <span>E-commerce</span>
+    </div>
+
+    <nav>
+        <a th:href="@{/}" class="menu-item">Dashboard</a>
+        <a th:href="@{/produtos}" class="menu-item">Produtos</a>
+        <a th:href="@{/clientes}" class="menu-item">Clientes</a>
+        <a th:href="@{/pedidos}" class="menu-item">Pedidos</a>
+        <a th:href="@{/pagamentos}" class="menu-item active">Pagamentos</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        Sistema desenvolvido pelo TechTrio
+    </div>
+</aside>
+
+<main class="main-content">
+
+    <header class="topbar">
+        <h1>Pagamentos</h1>
+        <p>Registre e acompanhe os pagamentos dos pedidos.</p>
+    </header>
+
+    <div th:if="${sucesso}" class="message success"
+         th:text="${sucesso}"></div>
+
+    <div th:if="${erro}" class="message error"
+         th:text="${erro}"></div>
+
+    <section class="content-section">
+        <h2>Registrar pagamento</h2>
+        <p>Selecione um pedido pendente e escolha a forma de pagamento.</p>
+
+        <form th:action="@{/pagamentos}" method="post" class="data-form">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="pedidoId">Pedido</label>
+
+                    <select id="pedidoId" name="pedidoId" required>
+                        <option value="">Selecione um pedido</option>
+
+                        <option th:each="pedido : ${pedidos}"
+                                th:if="${pedido.situacao != 'PAGO'}"
+                                th:value="${pedido.id}"
+                                th:text="${pedido.numero + ' - ' + pedido.situacao}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="tipo">Forma de pagamento</label>
+
+                    <select id="tipo" name="tipo" required>
+                        <option value="">Selecione uma forma</option>
+                        <option value="PIX">Pix</option>
+                        <option value="BOLETO">Boleto</option>
+                        <option value="CARTAO">Cartão de crédito</option>
+                        <option value="DINHEIRO">Dinheiro</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="chavePix">Chave Pix</label>
+                    <input type="text" id="chavePix" name="chavePix"
+                           placeholder="Digite a chave Pix">
+                </div>
+
+                <div class="form-group">
+                    <label for="codigoBarras">Código de barras do boleto</label>
+                    <input type="text" id="codigoBarras" name="codigoBarras"
+                           placeholder="Digite o código de barras">
+                </div>
+
+                <div class="form-group">
+                    <label for="numeroCartao">Número do cartão</label>
+                    <input type="text" id="numeroCartao" name="numeroCartao"
+                           placeholder="Use 0000 para simular recusa">
+                </div>
+
+                <div class="form-group">
+                    <label for="nomeTitular">Nome do titular</label>
+                    <input type="text" id="nomeTitular" name="nomeTitular"
+                           placeholder="Nome do titular">
+                </div>
+
+                <div class="form-group">
+                    <label for="bandeira">Bandeira do cartão</label>
+                    <select id="bandeira" name="bandeira">
+                        <option value="">Selecione</option>
+                        <option value="Visa">Visa</option>
+                        <option value="Mastercard">Mastercard</option>
+                        <option value="Elo">Elo</option>
+                        <option value="Hipercard">Hipercard</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="parcelas">Quantidade de parcelas</label>
+                    <input type="number" id="parcelas" name="parcelas"
+                           min="1" max="12" value="1">
+                </div>
+
+                <div class="form-group">
+                    <label for="valorRecebido">Valor recebido em dinheiro (R$)</label>
+                    <input type="number" id="valorRecebido" name="valorRecebido"
+                           min="0" step="0.01"
+                           placeholder="Ex.: 150.00">
+                </div>
+
+            </div>
+
+            <button type="submit" class="primary-button">
+                Registrar pagamento
+            </button>
+
+        </form>
+    </section>
+
+    <section class="content-section table-section">
+
+        <h2>Pagamentos registrados</h2>
+        <p>Histórico dos pagamentos armazenados no banco de dados.</p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Valor</th>
+                        <th>Data</th>
+                        <th>Situação</th>
+                        <th>Comprovante</th>
+                        <th>Detalhe</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="pagamento : ${pagamentos}">
+                        <td th:text="${pagamento.tipo}"></td>
+
+                        <td th:text="${'R$ ' + #numbers.formatDecimal(pagamento.valor, 1, 2)}"></td>
+
+                        <td th:text="${#temporals.format(pagamento.dataDoPagamento, 'dd/MM/yyyy')}"></td>
+
+                        <td th:text="${pagamento.situacao}"></td>
+
+                        <td th:text="${pagamento.comprovante}"></td>
+
+                        <td th:text="${pagamento.detalhe}"></td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(pagamentos)}">
+                        <td colspan="6" class="empty-message">
+                            Nenhum pagamento registrado.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

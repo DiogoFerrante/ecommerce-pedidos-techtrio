@@ -17,7 +17,7 @@
     <version>1.0-SNAPSHOT</version>
 
     <name>ecommerce-pedidos-techtrio</name>
-    <description>Sistema de Gestão de Pedidos - TechTrio</description>
+    <description>Sistema de Gestao de Pedidos - TechTrio</description>
 
     <properties>
         <java.version>17</java.version>
@@ -25,6 +25,18 @@
     </properties>
 
     <dependencies>
+
+        <!-- Spring MVC: permite criar paginas web -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+
+        <!-- Thymeleaf: integra paginas HTML com Spring Boot -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
 
         <!-- Spring Data JPA -->
         <dependency>
@@ -51,7 +63,7 @@
     <build>
         <plugins>
 
-            <!-- Inicialização do Spring Boot -->
+            <!-- Inicializacao do Spring Boot -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

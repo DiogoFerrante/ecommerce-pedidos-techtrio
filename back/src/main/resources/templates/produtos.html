@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechTrio | Produtos</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="logo">
+        <h2>TechTrio</h2>
+        <span>E-commerce</span>
+    </div>
+
+    <nav>
+        <a th:href="@{/}" class="menu-item">Dashboard</a>
+        <a th:href="@{/produtos}" class="menu-item active">Produtos</a>
+        <a th:href="@{/clientes}" class="menu-item">Clientes</a>
+        <a th:href="@{/pedidos}" class="menu-item">Pedidos</a>
+        <a th:href="@{/pagamentos}" class="menu-item">Pagamentos</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        Sistema desenvolvido pelo TechTrio
+    </div>
+</aside>
+
+<main class="main-content">
+
+    <header class="topbar">
+        <h1>Produtos</h1>
+        <p>Cadastre e consulte os produtos do e-commerce.</p>
+    </header>
+
+    <div th:if="${sucesso}" class="message success" th:text="${sucesso}"></div>
+    <div th:if="${erro}" class="message error" th:text="${erro}"></div>
+
+    <section class="content-section">
+        <h2>Cadastrar produto</h2>
+        <p>Preencha os dados para adicionar um novo produto.</p>
+
+        <form th:action="@{/produtos}" method="post" class="data-form">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="codigo">Código</label>
+                    <input type="text" id="codigo" name="codigo"
+                           placeholder="Ex.: PROD001" maxlength="50" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="nome">Nome do produto</label>
+                    <input type="text" id="nome" name="nome"
+                           placeholder="Nome do produto" maxlength="150" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="preco">Preço (R$)</label>
+                    <input type="number" id="preco" name="preco"
+                           placeholder="0,00" min="0.01" step="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantidadeEmEstoque">Quantidade em estoque</label>
+                    <input type="number" id="quantidadeEmEstoque"
+                           name="quantidadeEmEstoque"
+                           placeholder="0" min="0" required>
+                </div>
+            </div>
+
+            <button type="submit" class="primary-button">
+                Cadastrar produto
+            </button>
+
+        </form>
+    </section>
+
+    <section class="content-section table-section">
+        <h2>Produtos cadastrados</h2>
+        <p>Lista atualizada com os produtos armazenados no banco de dados.</p>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Produto</th>
+                        <th>Preço</th>
+                        <th>Estoque</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr th:each="produto : ${produtos}">
+                        <td th:text="${produto.codigo}"></td>
+                        <td th:text="${produto.nome}"></td>
+                        <td th:text="${'R$ ' + #numbers.formatDecimal(produto.preco, 1, 2)}"></td>
+                        <td th:text="${produto.quantidadeEmEstoque}"></td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(produtos)}">
+                        <td colspan="4" class="empty-message">
+                            Nenhum produto cadastrado.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+</body>
+</html>
