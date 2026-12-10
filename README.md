@@ -1,4 +1,3 @@
-
 # Sistema de Gestão de Pedidos — E-commerce TechTrio
 
 Projeto acadêmico desenvolvido na unidade curricular de Desenvolvimento Back-end do curso de Análise e Desenvolvimento de Sistemas (ADS), da Faculdade de Tecnologia SENAI Antonio Adolpho Lobbe.
@@ -11,53 +10,65 @@ Projeto acadêmico desenvolvido na unidade curricular de Desenvolvimento Back-en
 
 ## 1. Sobre o projeto
 
-O projeto consiste no desenvolvimento de um sistema de gerenciamento de pedidos para um e-commerce, com o objetivo de aplicar conceitos de programação orientada a objetos, persistência de dados, desenvolvimento back-end e testes automatizados.
+O E-commerce TechTrio é um sistema de gerenciamento de pedidos desenvolvido para aplicar conceitos de programação orientada a objetos, desenvolvimento back-end, persistência de dados e testes automatizados.
 
-A aplicação permite cadastrar clientes e produtos, criar pedidos, calcular valores, processar pagamentos e controlar o estoque dos produtos.
+O sistema permite gerenciar clientes e produtos, criar pedidos com múltiplos itens, calcular valores, processar pagamentos e controlar o estoque.
 
-## 2. Funcionalidades implementadas
+Além das funcionalidades de negócio, o projeto possui uma interface web para facilitar a utilização do sistema.
 
-- Cadastro e persistência de clientes.
-- Cadastro e persistência de produtos.
-- Criação de pedidos com múltiplos itens.
-- Cálculo do valor total dos pedidos.
+## 2. Funcionalidades
+
+- Cadastro e gerenciamento de clientes.
+- Cadastro e gerenciamento de produtos.
+- Criação e gerenciamento de pedidos.
+- Inclusão de múltiplos produtos em um pedido.
+- Cálculo automático do valor total dos pedidos.
 - Controle e atualização do estoque.
 - Processamento de pagamentos.
-- Diferentes formas de pagamento: Pix, cartão de crédito, dinheiro e boleto.
+- Pagamento via Pix.
+- Pagamento com cartão de crédito.
+- Pagamento por boleto.
+- Pagamento em dinheiro.
 - Tratamento de exceções específicas.
-- Persistência dos dados no banco de dados MySQL.
+- Persistência de dados no MySQL.
+- Interface web com páginas de clientes, produtos, pedidos, pagamentos e dashboard.
 
 ## 3. Tecnologias utilizadas
 
-- Java 17 (versão de compilação configurada).
-- Spring Boot 4.2.0.
-- Maven.
-- Spring Data JPA.
-- Hibernate.
-- MySQL.
-- JUnit 5.
-- Mockito.
-- JaCoCo 0.8.16.
-- Git e GitHub.
+| Tecnologia | Utilização |
+|---|---|
+| Java 17 | Linguagem de programação |
+| Spring Boot 4.2.0 | Estrutura principal da aplicação |
+| Spring MVC | Desenvolvimento web |
+| Thymeleaf | Integração entre Java e HTML |
+| HTML5 | Estrutura das páginas |
+| CSS3 | Estilização da interface |
+| Spring Data JPA | Persistência de dados |
+| Hibernate | Mapeamento objeto-relacional |
+| MySQL | Banco de dados |
+| Maven | Gerenciamento do projeto |
+| JUnit 5 | Testes automatizados |
+| Mockito | Simulação de dependências nos testes |
+| JaCoCo 0.8.16 | Relatórios de cobertura de testes |
+| Git e GitHub | Controle de versão |
 
-## 4. Conceitos aplicados
+## 4. Conceitos de programação aplicados
 
-O desenvolvimento utiliza conceitos de programação orientada a objetos:
+O desenvolvimento utiliza conceitos de Programação Orientada a Objetos:
 
-- Encapsulamento.
-- Herança.
-- Abstração.
-- Polimorfismo.
-- Interfaces.
-- Tratamento de exceções.
-- Relacionamento entre entidades.
-- Separação de responsabilidades em camadas.
+- **Encapsulamento:** proteção e organização dos dados das classes.
+- **Herança:** reutilização de características entre classes.
+- **Abstração:** representação de comportamentos e características essenciais.
+- **Polimorfismo:** diferentes implementações para um mesmo comportamento.
+- **Interfaces:** definição de contratos para as classes.
+- **Tratamento de exceções:** controle de situações inesperadas.
+- **Separação de responsabilidades:** organização do código em camadas.
 
-O processamento de pagamentos utiliza uma interface comum e diferentes implementações para cada forma de pagamento.
+Um exemplo de polimorfismo está no processamento de pagamentos. O sistema utiliza uma estrutura comum chamada `FormaPagamento`, com implementações específicas para Pix, cartão de crédito, boleto e dinheiro.
 
 ## 5. Organização do projeto
 
-O backend está localizado na pasta `back`.
+O projeto está organizado da seguinte maneira:
 
 ```text
 ecommerce-pedidos-techtrio/
@@ -65,6 +76,7 @@ ecommerce-pedidos-techtrio/
 │   ├── src/
 │   │   ├── main/
 │   │   │   ├── java/com/techtrio/ecommerce/
+│   │   │   │   ├── controller/
 │   │   │   │   ├── demonstracao/
 │   │   │   │   ├── entidade/
 │   │   │   │   ├── excecao/
@@ -74,24 +86,28 @@ ecommerce-pedidos-techtrio/
 │   │   │   │   ├── servico/
 │   │   │   │   └── App.java
 │   │   │   └── resources/
+│   │   │       ├── static/css/
+│   │   │       ├── templates/
 │   │   │       └── application.properties
 │   │   └── test/
-│   │       └── java/com/techtrio/ecommerce/
 │   └── pom.xml
 ├── front/
-├── README.md
-└── pom.xml
+├── pom.xml
+└── README.md
 ```
 
 ### Responsabilidade dos pacotes
 
-- `demonstracao`: execução da demonstração do sistema.
-- `entidade`: entidades utilizadas na persistência com JPA.
+- `controller`: recebe as requisições e controla as páginas da aplicação.
+- `demonstracao`: contém recursos de demonstração do sistema.
+- `entidade`: classes utilizadas na persistência com JPA.
 - `excecao`: exceções personalizadas.
-- `modelo`: classes e regras de negócio.
+- `modelo`: modelos e regras de negócio.
 - `modelo.pagamento`: formas e processamento de pagamentos.
-- `repositorio`: acesso aos dados por meio do Spring Data JPA.
-- `servico`: regras e operações da aplicação.
+- `repositorio`: comunicação com o banco de dados.
+- `servico`: implementação das regras e operações do sistema.
+- `resources/templates`: páginas HTML utilizadas pelo Thymeleaf.
+- `resources/static/css`: arquivos de estilização.
 
 ## 6. Banco de dados
 
@@ -105,48 +121,53 @@ As principais tabelas são:
 - itens_pedido
 - pagamentos
 
-A persistência é realizada por meio do Spring Data JPA e Hibernate.
+A comunicação com o banco é realizada por meio do Spring Data JPA e Hibernate.
 
 ### Configuração das credenciais
 
-Antes de executar a aplicação, configure as variáveis de ambiente:
+O arquivo `application.properties` utiliza variáveis de ambiente para proteger as credenciais de acesso:
 
 - `DB_USER`: usuário do MySQL.
 - `DB_PASSWORD`: senha do MySQL.
 
-O arquivo `application.properties` utiliza essas variáveis para estabelecer a conexão com o banco.
+A aplicação utiliza o endereço local do MySQL na porta 3306.
 
 ## 7. Como executar o projeto
 
 ### Pré-requisitos
 
-- JDK compatível com Java 17 ou superior.
+- JDK 17 ou superior.
 - Maven.
 - MySQL em execução.
 - Banco de dados `ecommerce_techtrio` criado.
 - Variáveis de ambiente `DB_USER` e `DB_PASSWORD` configuradas.
 
+### Configurar as variáveis de ambiente
+
+No Windows CMD, configure as credenciais na mesma janela em que executará a aplicação:
+
+```cmd
+set DB_USER=seu_usuario
+set DB_PASSWORD=sua_senha
+```
+
+Substitua os valores pelos dados de acesso do seu MySQL.
+
 ### Executar a aplicação
 
-Abra o terminal na pasta `back`:
+Entre na pasta do backend:
 
-```bash
+```cmd
 cd back
 ```
 
 Execute:
 
-```bash
+```cmd
 mvn spring-boot:run
 ```
 
-### Executar a demonstração
-
-Para executar a demonstração de cadastro, pedido, pagamento e atualização de estoque:
-
-```bash
-mvn spring-boot:run "-Dspring-boot.run.arguments=--app.demonstracao.ativa=true"
-```
+Após a inicialização, acesse a aplicação pelo navegador no endereço local configurado pelo Spring Boot, normalmente na porta 8080.
 
 ## 8. Testes automatizados
 
@@ -154,48 +175,32 @@ O projeto utiliza JUnit 5 e Mockito para verificar o comportamento das classes, 
 
 Para executar os testes, entre na pasta `back` e execute:
 
-```bash
+```cmd
 mvn clean test
 ```
 
 ### Resultado dos testes
 
-Na última execução registrada:
+Na última execução realizada:
 
-- 57 testes executados.
+- 102 testes executados.
 - 0 falhas.
 - 0 erros.
 - 0 testes ignorados.
 
-### Cobertura de testes
+O projeto também utiliza JaCoCo para gerar relatórios de cobertura dos testes.
 
-O JaCoCo é utilizado para gerar relatórios de cobertura.
-
-Na última execução registrada, a cobertura de instruções foi de aproximadamente 36%.
-
-Para visualizar o relatório, abra:
+O relatório pode ser consultado em:
 
 ```text
 back/target/site/jacoco/index.html
 ```
 
-## 9. Limitações e próximos passos
+## 9. Considerações finais
 
-O projeto possui o back-end implementado e uma demonstração executável pelo terminal.
+O desenvolvimento do E-commerce TechTrio permitiu aplicar conhecimentos de programação orientada a objetos, desenvolvimento web com Java e Spring Boot, persistência de dados com MySQL, organização em camadas, tratamento de exceções e testes automatizados.
 
-Ainda não foram implementados:
-
-- Interface gráfica ou frontend funcional.
-- API REST.
-- Integração com serviços reais de pagamento.
-
-Essas funcionalidades podem ser desenvolvidas em etapas futuras, conforme os conteúdos e requisitos da unidade curricular.
-
-## 10. Considerações finais
-
-O desenvolvimento do projeto permitiu aplicar conceitos de programação orientada a objetos, organização em camadas, persistência de dados com MySQL, tratamento de exceções e testes automatizados.
-
-A implementação contribuiu para o aprendizado prático do desenvolvimento back-end utilizando Java e Spring Boot.
+O projeto resultou em uma aplicação web funcional para gerenciamento de clientes, produtos, pedidos e pagamentos, contribuindo para a experiência prática de desenvolvimento de sistemas.
 
 ## Repositório
 
