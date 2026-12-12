@@ -1,15 +1,17 @@
 package com.techtrio.ecommerce.controller;
 
-import com.techtrio.ecommerce.repositorio.ProdutoRepository;
+import com.techtrio.ecommerce.dto.DashboardResponse;
 import com.techtrio.ecommerce.repositorio.ClienteRepository;
-import com.techtrio.ecommerce.repositorio.PedidoRepository;
 import com.techtrio.ecommerce.repositorio.PagamentoRepository;
+import com.techtrio.ecommerce.repositorio.PedidoRepository;
+import com.techtrio.ecommerce.repositorio.ProdutoRepository;
 
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
+@RestController
+@RequestMapping("/api/dashboard")
 public class DashboardController {
 
     private final ProdutoRepository produtoRepository;
@@ -29,14 +31,13 @@ public class DashboardController {
         this.pagamentoRepository = pagamentoRepository;
     }
 
-    @GetMapping("/")
-    public String dashboard(Model model) {
-
-        model.addAttribute("totalProdutos", produtoRepository.count());
-        model.addAttribute("totalClientes", clienteRepository.count());
-        model.addAttribute("totalPedidos", pedidoRepository.count());
-        model.addAttribute("totalPagamentos", pagamentoRepository.count());
-
-        return "dashboard";
+    @GetMapping
+    public DashboardResponse dashboard() {
+        return new DashboardResponse(
+                produtoRepository.count(),
+                clienteRepository.count(),
+                pedidoRepository.count(),
+                pagamentoRepository.count()
+        );
     }
 }

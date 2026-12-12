@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TechTrio | Clientes</title>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
@@ -15,11 +15,11 @@
     </div>
 
     <nav>
-        <a th:href="@{ / }" class="menu-item">Dashboard</a>
-        <a th:href="@{/produtos}" class="menu-item">Produtos</a>
-        <a th:href="@{/clientes}" class="menu-item active">Clientes</a>
-        <a th:href="@{/pedidos}" class="menu-item">Pedidos</a>
-        <a th:href="@{/pagamentos}" class="menu-item">Pagamentos</a>
+        <a href="index.html" class="menu-item">Dashboard</a>
+        <a href="produtos.html" class="menu-item">Produtos</a>
+        <a href="clientes.html" class="menu-item active">Clientes</a>
+        <a href="pedidos.html" class="menu-item">Pedidos</a>
+        <a href="pagamentos.html" class="menu-item">Pagamentos</a>
     </nav>
 
     <div class="sidebar-footer">
@@ -34,54 +34,43 @@
         <p>Cadastre e consulte os clientes do e-commerce.</p>
     </header>
 
-    <div th:if="${sucesso}" class="message success" th:text="${sucesso}"></div>
-    <div th:if="${erro}" class="message error" th:text="${erro}"></div>
+    <div id="mensagens"></div>
 
     <section class="content-section">
         <h2>Cadastrar cliente</h2>
         <p>Preencha os dados para adicionar um novo cliente.</p>
 
-        <form th:action="@{/clientes}" method="post" class="data-form">
-
+        <form id="form-cliente" class="data-form">
             <div class="form-grid">
-
                 <div class="form-group">
                     <label for="nome">Nome completo</label>
                     <input type="text" id="nome" name="nome"
                            placeholder="Nome do cliente" maxlength="100" required>
                 </div>
-
                 <div class="form-group">
                     <label for="documento">CPF</label>
                     <input type="text" id="documento" name="documento"
                            placeholder="Somente números" maxlength="11"
                            pattern="[0-9]{11}" required>
                 </div>
-
                 <div class="form-group">
                     <label for="email">E-mail</label>
                     <input type="email" id="email" name="email"
                            placeholder="cliente@email.com" maxlength="150" required>
                 </div>
-
                 <div class="form-group">
                     <label for="telefone">Telefone</label>
                     <input type="text" id="telefone" name="telefone"
                            placeholder="(16) 99999-9999" maxlength="20" required>
                 </div>
-
                 <div class="form-group">
                     <label for="endereco">Endereço</label>
                     <input type="text" id="endereco" name="endereco"
                            placeholder="Rua, número, cidade" maxlength="255" required>
                 </div>
-
             </div>
 
-            <button type="submit" class="primary-button">
-                Cadastrar cliente
-            </button>
-
+            <button type="submit" class="primary-button">Cadastrar cliente</button>
         </form>
     </section>
 
@@ -100,27 +89,15 @@
                         <th>Endereço</th>
                     </tr>
                 </thead>
-
-                <tbody>
-                    <tr th:each="cliente : ${clientes}">
-                        <td th:text="${cliente.nome}"></td>
-                        <td th:text="${cliente.documento}"></td>
-                        <td th:text="${cliente.email}"></td>
-                        <td th:text="${cliente.telefone}"></td>
-                        <td th:text="${cliente.endereco}"></td>
-                    </tr>
-
-                    <tr th:if="${#lists.isEmpty(clientes)}">
-                        <td colspan="5" class="empty-message">
-                            Nenhum cliente cadastrado.
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="tabela-clientes"></tbody>
             </table>
         </div>
     </section>
 
 </main>
+
+<script src="js/api.js"></script>
+<script src="js/clientes.js"></script>
 
 </body>
 </html>

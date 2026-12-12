@@ -1,8 +1,10 @@
-
 package com.techtrio.ecommerce.controller;
 
 import java.util.List;
 
+import com.techtrio.ecommerce.dto.ClienteRequest;
+import com.techtrio.ecommerce.dto.ClienteResponse;
+import com.techtrio.ecommerce.entidade.ClienteEntity;
 import com.techtrio.ecommerce.modelo.Cliente;
 import com.techtrio.ecommerce.servico.ClienteService;
 
@@ -13,10 +15,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import org.springframework.ui.Model;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -26,71 +26,98 @@ class ClienteControllerTest {
     @Mock
     private ClienteService clienteService;
 
-    @Mock
-    private Model model;
-
-    @Mock
-    private RedirectAttributes redirectAttributes;
-
     @InjectMocks
     private ClienteController clienteController;
+
+    private ClienteEntity criarEntidade() {
+        ClienteEntity c = new ClienteEntity();
+        c.setId(1L);
+        c.setNome("Diogo Ferrante");
+        c.setDocumento("12345678900");
+        c.setEmail("diogo@email.com");
+        c.setTelefone("16999999999");
+        c.setEndereco("Rua das Flores");
+        return c;
+    }
 
     @Test
     void deveListarClientes() {
 
-        when(clienteService.listar()).thenReturn(List.of());
+        when(clienteService.listar()).thenReturn(List.of(criarEntidade()));
 
-        String pagina = clienteController.listar(model);
+        List<ClienteResponse> resposta = clienteController.listar();
 
-        assertEquals("clientes", pagina);
+        assertEquals(1, resposta.size());
+        assertEquals("Diogo Ferrante", resposta.get(0).nome());
+        assertEquals("12345678900", resposta.get(0).documento());
 
         verify(clienteService).listar();
-        verify(model).addAttribute("clientes", List.of());
+    }
+
+    @Test
+    void deveListarClientesVazio() {
+
+        when(clienteService.listar()).thenReturn(List.of());
+
+        assertEquals(List.of(), clienteController.listar());
     }
 
     @Test
     void deveCadastrarClienteComSucesso() {
 
-        String resultado = clienteController.cadastrar(
-                "Diogo Ferrante",
-                "12345678900",
-                "diogo@email.com",
-                "16999999999",
-                "Rua das Flores",
-                redirectAttributes
+        when(clienteService.cadastrar(any(Cliente.class)))
+                .thenReturn(criarEntidade());
+
+        ClienteResponse resposta = clienteController.cadastrar(
+                new ClienteRequest(
+                        "Diogo Ferrante",
+                        "12345678900",
+                        "diogo@email.com",
+                        "16999999999",
+                        "Rua das Flores"
+                )
         );
 
-        assertEquals("redirect:/clientes", resultado);
+        assertEquals(1L, resposta.id());
+        assertEquals("diogo@email.com", resposta.email());
 
         verify(clienteService).cadastrar(any(Cliente.class));
-
-        verify(redirectAttributes).addFlashAttribute(
-                "sucesso",
-                "Cliente cadastrado com sucesso!"
-        );
     }
 
     @Test
-    void deveTratarErroAoCadastrarCliente() {
+    void devePropagarErroDoServicoAoCadastrarCliente() {
 
-        doThrow(new RuntimeException("Erro de cadastro"))
-                .when(clienteService)
-                .cadastrar(any(Cliente.class));
+        when(clienteService.cadastrar(any(Cliente.class)))
+                .thenThrow(new IllegalArgumentException("Erro de cadastro"));
 
-        String resultado = clienteController.cadastrar(
-                "Ana",
-                "98765432100",
-                "ana@email.com",
-                "16988888888",
-                "Rua Central",
-                redirectAttributes
+        IllegalArgumentException e = assertThrows(
+                IllegalArgumentException.class,
+                () -> clienteController.cadastrar(new ClienteRequest(
+                        "Ana",
+                        "98765432100",
+                        "ana@email.com",
+                        "16988888888",
+                        "Rua Central"
+                ))
         );
 
-        assertEquals("redirect:/clientes", resultado);
+        assertEquals("Erro de cadastro", e.getMessage());
+    }
 
-        verify(redirectAttributes).addFlashAttribute(
-                eq("erro"),
-                contains("Erro de cadastro")
+    @Test
+    void deveRejeitarClienteSemTelefone() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> clienteController.cadastrar(new ClienteRequest(
+                        "Ana",
+                        "98765432100",
+                        "ana@email.com",
+                        "",
+                        "Rua Central"
+                ))
         );
+
+        verify(clienteService, never()).cadastrar(any());
     }
 }

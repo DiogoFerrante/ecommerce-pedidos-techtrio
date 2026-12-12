@@ -1,16 +1,20 @@
-
 package com.techtrio.ecommerce.controller;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import com.techtrio.ecommerce.dto.ItemPedidoRequest;
+import com.techtrio.ecommerce.dto.PedidoRequest;
+import com.techtrio.ecommerce.dto.PedidoResponse;
 import com.techtrio.ecommerce.entidade.ClienteEntity;
+import com.techtrio.ecommerce.entidade.PedidoEntity;
 import com.techtrio.ecommerce.entidade.ProdutoEntity;
 import com.techtrio.ecommerce.modelo.Pedido;
 import com.techtrio.ecommerce.repositorio.ClienteRepository;
-import com.techtrio.ecommerce.repositorio.ProdutoRepository;
 import com.techtrio.ecommerce.repositorio.PedidoRepository;
+import com.techtrio.ecommerce.repositorio.ProdutoRepository;
 import com.techtrio.ecommerce.servico.PedidoService;
 
 import org.junit.jupiter.api.Test;
@@ -20,12 +24,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import org.springframework.ui.Model;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -42,12 +44,6 @@ class PedidoControllerTest {
 
     @Mock
     private PedidoRepository pedidoRepository;
-
-    @Mock
-    private Model model;
-
-    @Mock
-    private RedirectAttributes redirectAttributes;
 
     @InjectMocks
     private PedidoController pedidoController;
@@ -71,24 +67,43 @@ class PedidoControllerTest {
         return produto;
     }
 
-    @Test
-    void deveListarPedidos() {
+    private PedidoEntity criarPedidoEntity() {
+        PedidoEntity pedido = new PedidoEntity();
+        pedido.setId(1L);
+        pedido.setNumero("PED001");
+        pedido.setCliente(criarCliente());
+        pedido.setData(LocalDate.of(2026, 12, 10));
+        pedido.setSituacao("PENDENTE");
+        return pedido;
+    }
 
-        when(pedidoRepository.findAll()).thenReturn(List.of());
-        when(clienteRepository.findAll()).thenReturn(List.of());
-        when(produtoRepository.findAll()).thenReturn(List.of());
+    private PedidoRequest criarRequest(
+            String numero, String documento, String codigo, Integer quantidade) {
 
-        String pagina = pedidoController.listar(model);
-
-        assertEquals("pedidos", pagina);
-
-        verify(model).addAttribute("pedidos", List.of());
-        verify(model).addAttribute("clientes", List.of());
-        verify(model).addAttribute("produtos", List.of());
+        return new PedidoRequest(
+                numero,
+                documento,
+                "2026-12-10",
+                List.of(new ItemPedidoRequest(codigo, quantidade))
+        );
     }
 
     @Test
-    void deveCadastrarPedidoComSucesso() {
+    void deveListarPedidos() {
+
+        when(pedidoRepository.findAll())
+                .thenReturn(List.of(criarPedidoEntity()));
+
+        List<PedidoResponse> resposta = pedidoController.listar();
+
+        assertEquals(1, resposta.size());
+        assertEquals("PED001", resposta.get(0).numero());
+        assertEquals("Diogo Ferrante", resposta.get(0).clienteNome());
+        assertEquals(LocalDate.of(2026, 12, 10), resposta.get(0).data());
+    }
+
+    @Test
+    void deveCadastrarPedidoComSucesso() throws Exception {
 
         when(clienteRepository.findByDocumento("12345678900"))
                 .thenReturn(Optional.of(criarCliente()));
@@ -96,23 +111,79 @@ class PedidoControllerTest {
         when(produtoRepository.findByCodigo("PROD001"))
                 .thenReturn(Optional.of(criarProduto()));
 
-        String resultado = pedidoController.cadastrar(
-                "PED001",
-                "12345678900",
-                "PROD001",
-                2,
-                "2026-12-10",
-                redirectAttributes
-        );
+        when(pedidoService.cadastrar(any(Pedido.class)))
+                .thenReturn(criarPedidoEntity());
 
-        assertEquals("redirect:/pedidos", resultado);
+        PedidoResponse resposta = pedidoController.cadastrar(
+                criarRequest("PED001", "12345678900", "PROD001", 2));
+
+        assertEquals("PED001", resposta.numero());
+        assertEquals("PENDENTE", resposta.situacao());
 
         verify(pedidoService).cadastrar(any(Pedido.class));
+    }
 
-        verify(redirectAttributes).addFlashAttribute(
-                "sucesso",
-                "Pedido cadastrado com sucesso!"
+    @Test
+    void deveCadastrarPedidoComVariosProdutos() throws Exception {
+
+        ProdutoEntity mouse = new ProdutoEntity();
+        mouse.setCodigo("PROD002");
+        mouse.setNome("Mouse");
+        mouse.setPreco(new BigDecimal("50.00"));
+        mouse.setQuantidadeEmEstoque(5);
+
+        when(clienteRepository.findByDocumento("12345678900"))
+                .thenReturn(Optional.of(criarCliente()));
+
+        when(produtoRepository.findByCodigo("PROD001"))
+                .thenReturn(Optional.of(criarProduto()));
+
+        when(produtoRepository.findByCodigo("PROD002"))
+                .thenReturn(Optional.of(mouse));
+
+        when(pedidoService.cadastrar(any(Pedido.class)))
+                .thenReturn(criarPedidoEntity());
+
+        pedidoController.cadastrar(new PedidoRequest(
+                "PED001",
+                "12345678900",
+                "2026-12-10",
+                List.of(
+                        new ItemPedidoRequest("PROD001", 1),
+                        new ItemPedidoRequest("PROD002", 3)
+                )
+        ));
+
+        verify(pedidoService).cadastrar(argThat(p -> p.getItens().size() == 2));
+    }
+
+    @Test
+    void deveExigirPeloMenosUmProduto() {
+
+        IllegalArgumentException e = assertThrows(
+                IllegalArgumentException.class,
+                () -> pedidoController.cadastrar(new PedidoRequest(
+                        "PED005", "12345678900", "2026-12-10", List.of()))
         );
+
+        assertTrue(e.getMessage().contains("pelo menos um produto"));
+
+        verify(pedidoService, never()).cadastrar(any(Pedido.class));
+    }
+
+    @Test
+    void deveRejeitarQuantidadeInvalida() {
+
+        when(clienteRepository.findByDocumento("12345678900"))
+                .thenReturn(Optional.of(criarCliente()));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> pedidoController.cadastrar(
+                        criarRequest("PED006", "12345678900", "PROD001", 0))
+        );
+
+        verify(pedidoService, never()).cadastrar(any(Pedido.class));
     }
 
     @Test
@@ -121,23 +192,15 @@ class PedidoControllerTest {
         when(clienteRepository.findByDocumento("00000000000"))
                 .thenReturn(Optional.empty());
 
-        String resultado = pedidoController.cadastrar(
-                "PED002",
-                "00000000000",
-                "PROD001",
-                1,
-                "2026-12-10",
-                redirectAttributes
+        IllegalArgumentException e = assertThrows(
+                IllegalArgumentException.class,
+                () -> pedidoController.cadastrar(
+                        criarRequest("PED002", "00000000000", "PROD001", 1))
         );
 
-        assertEquals("redirect:/pedidos", resultado);
+        assertTrue(e.getMessage().contains("Cliente"));
 
         verify(pedidoService, never()).cadastrar(any(Pedido.class));
-
-        verify(redirectAttributes).addFlashAttribute(
-                eq("erro"),
-                contains("Cliente")
-        );
     }
 
     @Test
@@ -149,27 +212,19 @@ class PedidoControllerTest {
         when(produtoRepository.findByCodigo("INVALIDO"))
                 .thenReturn(Optional.empty());
 
-        String resultado = pedidoController.cadastrar(
-                "PED003",
-                "12345678900",
-                "INVALIDO",
-                1,
-                "2026-12-10",
-                redirectAttributes
+        IllegalArgumentException e = assertThrows(
+                IllegalArgumentException.class,
+                () -> pedidoController.cadastrar(
+                        criarRequest("PED003", "12345678900", "INVALIDO", 1))
         );
 
-        assertEquals("redirect:/pedidos", resultado);
+        assertTrue(e.getMessage().contains("Produto"));
 
         verify(pedidoService, never()).cadastrar(any(Pedido.class));
-
-        verify(redirectAttributes).addFlashAttribute(
-                eq("erro"),
-                contains("Produto")
-        );
     }
 
     @Test
-    void deveTratarErroAoCadastrarPedido() {
+    void devePropagarErroDoServicoAoCadastrarPedido() {
 
         when(clienteRepository.findByDocumento("12345678900"))
                 .thenReturn(Optional.of(criarCliente()));
@@ -177,24 +232,15 @@ class PedidoControllerTest {
         when(produtoRepository.findByCodigo("PROD001"))
                 .thenReturn(Optional.of(criarProduto()));
 
-        doThrow(new RuntimeException("Erro de cadastro"))
-                .when(pedidoService)
-                .cadastrar(any(Pedido.class));
+        when(pedidoService.cadastrar(any(Pedido.class)))
+                .thenThrow(new IllegalArgumentException("Erro de cadastro"));
 
-        String resultado = pedidoController.cadastrar(
-                "PED004",
-                "12345678900",
-                "PROD001",
-                2,
-                "2026-12-10",
-                redirectAttributes
+        IllegalArgumentException e = assertThrows(
+                IllegalArgumentException.class,
+                () -> pedidoController.cadastrar(
+                        criarRequest("PED004", "12345678900", "PROD001", 2))
         );
 
-        assertEquals("redirect:/pedidos", resultado);
-
-        verify(redirectAttributes).addFlashAttribute(
-                eq("erro"),
-                contains("Erro de cadastro")
-        );
+        assertEquals("Erro de cadastro", e.getMessage());
     }
 }

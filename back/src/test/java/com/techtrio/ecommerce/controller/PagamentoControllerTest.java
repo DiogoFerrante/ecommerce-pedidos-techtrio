@@ -1,4 +1,3 @@
-
 package com.techtrio.ecommerce.controller;
 
 import java.math.BigDecimal;
@@ -6,6 +5,8 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
+import com.techtrio.ecommerce.dto.PagamentoRequest;
+import com.techtrio.ecommerce.dto.PagamentoResponse;
 import com.techtrio.ecommerce.entidade.ClienteEntity;
 import com.techtrio.ecommerce.entidade.ItemPedidoEntity;
 import com.techtrio.ecommerce.entidade.PagamentoEntity;
@@ -26,12 +27,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-import org.springframework.ui.Model;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -48,12 +47,6 @@ class PagamentoControllerTest {
 
     @Mock
     private ItemPedidoRepository itemPedidoRepository;
-
-    @Mock
-    private Model model;
-
-    @Mock
-    private RedirectAttributes redirectAttributes;
 
     @InjectMocks
     private PagamentoController pagamentoController;
@@ -101,9 +94,10 @@ class PagamentoControllerTest {
         when(itemPedidoRepository.findByPedidoId(1L))
                 .thenReturn(List.of(criarItem()));
 
-        PagamentoEntity pagamento = mock(PagamentoEntity.class);
-
-        when(pagamento.getSituacao()).thenReturn("PAGO");
+        PagamentoEntity pagamento = new PagamentoEntity();
+        pagamento.setId(10L);
+        pagamento.setPedido(criarPedido());
+        pagamento.setSituacao("PAGO");
 
         when(pagamentoService.processarPagamento(
                 any(Pedido.class),
@@ -112,18 +106,51 @@ class PagamentoControllerTest {
         )).thenReturn(pagamento);
     }
 
+    private PagamentoRequest request(
+            String tipo, String chavePix, String codigoBarras,
+            String numeroCartao, String nomeTitular, String bandeira,
+            Integer parcelas, BigDecimal valorRecebido) {
+
+        return new PagamentoRequest(
+                1L, tipo, chavePix, codigoBarras, numeroCartao,
+                nomeTitular, bandeira, parcelas, valorRecebido);
+    }
+
+    private void verificarProcessado() throws Exception {
+        verify(pagamentoService).processarPagamento(
+                any(Pedido.class),
+                any(PedidoEntity.class),
+                any()
+        );
+    }
+
+    private void verificarNaoProcessado() throws Exception {
+        verify(pagamentoService, never()).processarPagamento(
+                any(),
+                any(),
+                any()
+        );
+    }
+
     @Test
-    void deveListarPagamentos() throws Exception {
+    void deveListarPagamentos() {
 
-        when(pagamentoRepository.findAll()).thenReturn(List.of());
-        when(pedidoRepository.findAll()).thenReturn(List.of());
+        PagamentoEntity pagamento = new PagamentoEntity();
+        pagamento.setId(10L);
+        pagamento.setPedido(criarPedido());
+        pagamento.setTipo("PIX");
+        pagamento.setValor(new BigDecimal("100.00"));
+        pagamento.setDataDoPagamento(LocalDate.of(2026, 12, 10));
+        pagamento.setSituacao("PAGO");
 
-        String pagina = pagamentoController.listar(model);
+        when(pagamentoRepository.findAll()).thenReturn(List.of(pagamento));
 
-        assertEquals("pagamentos", pagina);
+        List<PagamentoResponse> resposta = pagamentoController.listar();
 
-        verify(model).addAttribute("pagamentos", List.of());
-        verify(model).addAttribute("pedidos", List.of());
+        assertEquals(1, resposta.size());
+        assertEquals(1L, resposta.get(0).pedidoId());
+        assertEquals("PIX", resposta.get(0).tipo());
+        assertEquals("PAGO", resposta.get(0).situacao());
     }
 
     @Test
@@ -131,31 +158,12 @@ class PagamentoControllerTest {
 
         prepararPedido();
 
-        String resultado = pagamentoController.processar(
-                1L,
-                "PIX",
-                "diogo@email.com",
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                redirectAttributes
-        );
+        PagamentoResponse resposta = pagamentoController.processar(
+                request("PIX", "diogo@email.com", null, null, null, null,
+                        null, null));
 
-        assertEquals("redirect:/pagamentos", resultado);
-
-        verify(pagamentoService).processarPagamento(
-                any(Pedido.class),
-                any(PedidoEntity.class),
-                any()
-        );
-
-        verify(redirectAttributes).addFlashAttribute(
-                eq("sucesso"),
-                contains("PAGO")
-        );
+        assertEquals("PAGO", resposta.situacao());
+        verificarProcessado();
     }
 
     @Test
@@ -163,26 +171,11 @@ class PagamentoControllerTest {
 
         prepararPedido();
 
-        String resultado = pagamentoController.processar(
-                1L,
-                "BOLETO",
-                null,
-                "12345678901234567890",
-                null,
-                null,
-                null,
-                null,
-                null,
-                redirectAttributes
-        );
+        pagamentoController.processar(
+                request("BOLETO", null, "12345678901234567890", null, null,
+                        null, null, null));
 
-        assertEquals("redirect:/pagamentos", resultado);
-
-        verify(pagamentoService).processarPagamento(
-                any(Pedido.class),
-                any(PedidoEntity.class),
-                any()
-        );
+        verificarProcessado();
     }
 
     @Test
@@ -190,26 +183,23 @@ class PagamentoControllerTest {
 
         prepararPedido();
 
-        String resultado = pagamentoController.processar(
-                1L,
-                "CARTAO",
-                null,
-                null,
-                "1234",
-                "Diogo Ferrante",
-                "Visa",
-                1,
-                null,
-                redirectAttributes
-        );
+        pagamentoController.processar(
+                request("CARTAO", null, null, "1234", "Diogo Ferrante",
+                        "Visa", 1, null));
 
-        assertEquals("redirect:/pagamentos", resultado);
+        verificarProcessado();
+    }
 
-        verify(pagamentoService).processarPagamento(
-                any(Pedido.class),
-                any(PedidoEntity.class),
-                any()
-        );
+    @Test
+    void deveUsarUmaParcelaQuandoNaoInformada() throws Exception {
+
+        prepararPedido();
+
+        pagamentoController.processar(
+                request("CARTAO", null, null, "1234", "Diogo Ferrante",
+                        "Visa", null, null));
+
+        verificarProcessado();
     }
 
     @Test
@@ -217,26 +207,39 @@ class PagamentoControllerTest {
 
         prepararPedido();
 
-        String resultado = pagamentoController.processar(
-                1L,
-                "DINHEIRO",
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                new BigDecimal("150.00"),
-                redirectAttributes
+        pagamentoController.processar(
+                request("DINHEIRO", null, null, null, null, null, null,
+                        new BigDecimal("150.00")));
+
+        verificarProcessado();
+    }
+
+    @Test
+    void deveExigirPedido() throws Exception {
+
+        PagamentoRequest semPedido = new PagamentoRequest(
+                null, "PIX", "chave", null, null, null, null, null, null);
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> pagamentoController.processar(semPedido)
         );
 
-        assertEquals("redirect:/pagamentos", resultado);
+        verificarNaoProcessado();
+    }
 
-        verify(pagamentoService).processarPagamento(
-                any(Pedido.class),
-                any(PedidoEntity.class),
-                any()
+    @Test
+    void deveExigirFormaDePagamento() throws Exception {
+
+        IllegalArgumentException e = assertThrows(
+                IllegalArgumentException.class,
+                () -> pagamentoController.processar(
+                        request(" ", null, null, null, null, null, null, null))
         );
+
+        assertTrue(e.getMessage().contains("forma de pagamento"));
+
+        verificarNaoProcessado();
     }
 
     @Test
@@ -245,31 +248,16 @@ class PagamentoControllerTest {
         when(pedidoRepository.findById(1L))
                 .thenReturn(Optional.empty());
 
-        String resultado = pagamentoController.processar(
-                1L,
-                "PIX",
-                "diogo@email.com",
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                redirectAttributes
+        IllegalArgumentException e = assertThrows(
+                IllegalArgumentException.class,
+                () -> pagamentoController.processar(
+                        request("PIX", "diogo@email.com", null, null, null,
+                                null, null, null))
         );
 
-        assertEquals("redirect:/pagamentos", resultado);
+        assertTrue(e.getMessage().contains("Pedido"));
 
-        verify(pagamentoService, never()).processarPagamento(
-                any(),
-                any(),
-                any()
-        );
-
-        verify(redirectAttributes).addFlashAttribute(
-                eq("erro"),
-                contains("Pedido")
-        );
+        verificarNaoProcessado();
     }
 
     @Test
@@ -281,31 +269,16 @@ class PagamentoControllerTest {
         when(itemPedidoRepository.findByPedidoId(1L))
                 .thenReturn(List.of());
 
-        String resultado = pagamentoController.processar(
-                1L,
-                "PIX",
-                "diogo@email.com",
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                redirectAttributes
+        IllegalArgumentException e = assertThrows(
+                IllegalArgumentException.class,
+                () -> pagamentoController.processar(
+                        request("PIX", "diogo@email.com", null, null, null,
+                                null, null, null))
         );
 
-        assertEquals("redirect:/pagamentos", resultado);
+        assertTrue(e.getMessage().contains("não possui itens"));
 
-        verify(pagamentoService, never()).processarPagamento(
-                any(),
-                any(),
-                any()
-        );
-
-        verify(redirectAttributes).addFlashAttribute(
-                eq("erro"),
-                contains("não possui itens")
-        );
+        verificarNaoProcessado();
     }
 
     @Test
@@ -314,30 +287,15 @@ class PagamentoControllerTest {
 
         prepararPedido();
 
-        String resultado = pagamentoController.processar(
-                1L,
-                "INVALIDO",
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                null,
-                redirectAttributes
+        IllegalArgumentException e = assertThrows(
+                IllegalArgumentException.class,
+                () -> pagamentoController.processar(
+                        request("INVALIDO", null, null, null, null, null,
+                                null, null))
         );
 
-        assertEquals("redirect:/pagamentos", resultado);
+        assertTrue(e.getMessage().contains("pagamento"));
 
-        verify(pagamentoService, never()).processarPagamento(
-                any(),
-                any(),
-                any()
-        );
-
-        verify(redirectAttributes).addFlashAttribute(
-                eq("erro"),
-                contains("pagamento")
-        );
+        verificarNaoProcessado();
     }
 }

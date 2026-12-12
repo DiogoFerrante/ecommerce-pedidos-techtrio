@@ -1,9 +1,11 @@
-
 package com.techtrio.ecommerce.controller;
 
 import java.math.BigDecimal;
 import java.util.List;
 
+import com.techtrio.ecommerce.dto.ProdutoRequest;
+import com.techtrio.ecommerce.dto.ProdutoResponse;
+import com.techtrio.ecommerce.entidade.ProdutoEntity;
 import com.techtrio.ecommerce.modelo.Produto;
 import com.techtrio.ecommerce.servico.ProdutoService;
 
@@ -14,10 +16,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import org.springframework.ui.Model;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -27,69 +27,94 @@ class ProdutoControllerTest {
     @Mock
     private ProdutoService produtoService;
 
-    @Mock
-    private Model model;
-
-    @Mock
-    private RedirectAttributes redirectAttributes;
-
     @InjectMocks
     private ProdutoController produtoController;
+
+    private ProdutoEntity criarEntidade() {
+        ProdutoEntity p = new ProdutoEntity();
+        p.setId(1L);
+        p.setCodigo("PROD001");
+        p.setNome("Teclado");
+        p.setPreco(new BigDecimal("100.00"));
+        p.setQuantidadeEmEstoque(10);
+        return p;
+    }
 
     @Test
     void deveListarProdutos() {
 
-        when(produtoService.listar()).thenReturn(List.of());
+        when(produtoService.listar()).thenReturn(List.of(criarEntidade()));
 
-        String pagina = produtoController.listar(model);
+        List<ProdutoResponse> resposta = produtoController.listar();
 
-        assertEquals("produtos", pagina);
+        assertEquals(1, resposta.size());
+        assertEquals("PROD001", resposta.get(0).codigo());
+        assertEquals(10, resposta.get(0).quantidadeEmEstoque());
 
         verify(produtoService).listar();
-        verify(model).addAttribute("produtos", List.of());
     }
 
     @Test
     void deveCadastrarProdutoComSucesso() {
 
-        String resultado = produtoController.cadastrar(
-                "PROD001",
-                "Teclado",
-                new BigDecimal("100.00"),
-                10,
-                redirectAttributes
+        when(produtoService.cadastrar(any(Produto.class)))
+                .thenReturn(criarEntidade());
+
+        ProdutoResponse resposta = produtoController.cadastrar(
+                new ProdutoRequest(
+                        "PROD001",
+                        "Teclado",
+                        new BigDecimal("100.00"),
+                        10
+                )
         );
 
-        assertEquals("redirect:/produtos", resultado);
+        assertEquals("Teclado", resposta.nome());
+        assertEquals(new BigDecimal("100.00"), resposta.preco());
 
         verify(produtoService).cadastrar(any(Produto.class));
-
-        verify(redirectAttributes).addFlashAttribute(
-                "sucesso",
-                "Produto cadastrado com sucesso!"
-        );
     }
 
     @Test
-    void deveTratarErroAoCadastrarProduto() {
+    void devePropagarErroDoServicoAoCadastrarProduto() {
 
-        doThrow(new RuntimeException("Erro de cadastro"))
-                .when(produtoService)
-                .cadastrar(any(Produto.class));
+        when(produtoService.cadastrar(any(Produto.class)))
+                .thenThrow(new IllegalArgumentException("Erro de cadastro"));
 
-        String resultado = produtoController.cadastrar(
-                "PROD002",
-                "Mouse",
-                new BigDecimal("50.00"),
-                5,
-                redirectAttributes
+        IllegalArgumentException e = assertThrows(
+                IllegalArgumentException.class,
+                () -> produtoController.cadastrar(new ProdutoRequest(
+                        "PROD002",
+                        "Mouse",
+                        new BigDecimal("50.00"),
+                        5
+                ))
         );
 
-        assertEquals("redirect:/produtos", resultado);
+        assertEquals("Erro de cadastro", e.getMessage());
+    }
 
-        verify(redirectAttributes).addFlashAttribute(
-                eq("erro"),
-                contains("Erro de cadastro")
+    @Test
+    void deveExigirPreco() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> produtoController.cadastrar(
+                        new ProdutoRequest("PROD003", "Mouse", null, 5))
         );
+
+        verify(produtoService, never()).cadastrar(any());
+    }
+
+    @Test
+    void deveExigirQuantidadeEmEstoque() {
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> produtoController.cadastrar(new ProdutoRequest(
+                        "PROD003", "Mouse", new BigDecimal("50.00"), null))
+        );
+
+        verify(produtoService, never()).cadastrar(any());
     }
 }

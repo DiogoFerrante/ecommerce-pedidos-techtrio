@@ -26,16 +26,10 @@
 
     <dependencies>
 
-        <!-- Spring MVC: permite criar paginas web -->
+        <!-- Spring MVC -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
-        </dependency>
-
-        <!-- Thymeleaf: integra paginas HTML com Spring Boot -->
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
 
         <!-- Spring Data JPA -->
@@ -44,14 +38,14 @@
             <artifactId>spring-boot-starter-data-jpa</artifactId>
         </dependency>
 
-        <!-- Driver do MySQL -->
+        <!-- Driver MySQL -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Testes -->
+        <!-- Testes automatizados -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
@@ -74,6 +68,7 @@
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
                 <version>${jacoco.version}</version>
+
                 <executions>
 
                     <execution>
@@ -88,6 +83,13 @@
                         <goals>
                             <goal>report</goal>
                         </goals>
+
+                        <configuration>
+                            <excludes>
+                                <exclude>com/techtrio/ecommerce/Teste*.class</exclude>
+                                <exclude>com/techtrio/ecommerce/demonstracao/**</exclude>
+                            </excludes>
+                        </configuration>
                     </execution>
 
                 </executions>

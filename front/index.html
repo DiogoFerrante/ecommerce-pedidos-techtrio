@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechTrio | Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="logo">
+        <h2>TechTrio</h2>
+        <span>E-commerce</span>
+    </div>
+
+    <nav>
+        <a href="index.html" class="menu-item active">Dashboard</a>
+        <a href="produtos.html" class="menu-item">Produtos</a>
+        <a href="clientes.html" class="menu-item">Clientes</a>
+        <a href="pedidos.html" class="menu-item">Pedidos</a>
+        <a href="pagamentos.html" class="menu-item">Pagamentos</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        Sistema desenvolvido pelo TechTrio
+    </div>
+</aside>
+
+<main class="main-content">
+
+    <header class="topbar">
+        <div>
+            <h1>Dashboard</h1>
+            <p>Visão geral do seu e-commerce</p>
+        </div>
+    </header>
+
+    <div id="mensagens"></div>
+
+    <section class="welcome">
+        <div>
+            <h2>Bem-vindo ao TechTrio!</h2>
+            <p>Acompanhe os principais dados do seu sistema em um só lugar.</p>
+        </div>
+    </section>
+
+    <section class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📦</div>
+            <div><p>Produtos cadastrados</p><h2 id="totalProdutos">0</h2></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div><p>Clientes cadastrados</p><h2 id="totalClientes">0</h2></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">🛒</div>
+            <div><p>Total de pedidos</p><h2 id="totalPedidos">0</h2></div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon">💳</div>
+            <div><p>Pagamentos registrados</p><h2 id="totalPagamentos">0</h2></div>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <h2>Gerenciamento do sistema</h2>
+        <p>Utilize o menu lateral para acessar cada funcionalidade.</p>
+
+        <div class="quick-links">
+            <a href="produtos.html" class="quick-link">
+                <span>📦</span>
+                <strong>Gerenciar produtos</strong>
+                <small>Consultar e cadastrar produtos</small>
+            </a>
+            <a href="clientes.html" class="quick-link">
+                <span>👥</span>
+                <strong>Gerenciar clientes</strong>
+                <small>Consultar e cadastrar clientes</small>
+            </a>
+            <a href="pedidos.html" class="quick-link">
+                <span>🛒</span>
+                <strong>Gerenciar pedidos</strong>
+                <small>Acompanhar pedidos realizados</small>
+            </a>
+            <a href="pagamentos.html" class="quick-link">
+                <span>💳</span>
+                <strong>Gerenciar pagamentos</strong>
+                <small>Consultar pagamentos</small>
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        TechTrio E-commerce © 2026
+    </footer>
+
+</main>
+
+<script src="js/api.js"></script>
+<script src="js/dashboard.js"></script>
+
+</body>
+</html>

@@ -1,18 +1,23 @@
 package com.techtrio.ecommerce.controller;
 
-import java.math.BigDecimal;
+import java.util.List;
 
+import com.techtrio.ecommerce.dto.ProdutoRequest;
+import com.techtrio.ecommerce.dto.ProdutoResponse;
+import com.techtrio.ecommerce.entidade.ProdutoEntity;
 import com.techtrio.ecommerce.modelo.Produto;
 import com.techtrio.ecommerce.servico.ProdutoService;
 
-import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
 
-@Controller
+@RestController
+@RequestMapping("/api/produtos")
 public class ProdutoController {
 
     private final ProdutoService produtoService;
@@ -21,42 +26,36 @@ public class ProdutoController {
         this.produtoService = produtoService;
     }
 
-    @GetMapping("/produtos")
-    public String listar(Model model) {
-        model.addAttribute("produtos", produtoService.listar());
-        return "produtos";
+    @GetMapping
+    public List<ProdutoResponse> listar() {
+        return produtoService.listar()
+                .stream()
+                .map(ProdutoResponse::de)
+                .toList();
     }
 
-    @PostMapping("/produtos")
-    public String cadastrar(
-            @RequestParam String codigo,
-            @RequestParam String nome,
-            @RequestParam BigDecimal preco,
-            @RequestParam int quantidadeEmEstoque,
-            RedirectAttributes redirectAttributes) {
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProdutoResponse cadastrar(@RequestBody ProdutoRequest request) {
 
-        try {
-            Produto produto = new Produto(
-                    codigo,
-                    nome,
-                    preco,
-                    quantidadeEmEstoque
-            );
-
-            produtoService.cadastrar(produto);
-
-            redirectAttributes.addFlashAttribute(
-                    "sucesso",
-                    "Produto cadastrado com sucesso!"
-            );
-
-        } catch (Exception e) {
-            redirectAttributes.addFlashAttribute(
-                    "erro",
-                    "Não foi possível cadastrar o produto: " + e.getMessage()
-            );
+        if (request.preco() == null) {
+            throw new IllegalArgumentException("O preço é obrigatório.");
         }
 
-        return "redirect:/produtos";
+        if (request.quantidadeEmEstoque() == null) {
+            throw new IllegalArgumentException(
+                    "A quantidade em estoque é obrigatória.");
+        }
+
+        Produto produto = new Produto(
+                request.codigo(),
+                request.nome(),
+                request.preco(),
+                request.quantidadeEmEstoque()
+        );
+
+        ProdutoEntity salvo = produtoService.cadastrar(produto);
+
+        return ProdutoResponse.de(salvo);
     }
 }
